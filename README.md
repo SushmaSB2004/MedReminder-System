@@ -1,6 +1,6 @@
 #  MedReminder System
 
-##  About the Project
+## About the Project
 
 MedReminder System is a web-based medicine management and reminder application developed to help users manage their medications, maintain regular medicine schedules, and track their medication history.
 
@@ -19,7 +19,7 @@ The application provides a simple interface to manage medicines, monitor medicat
 - **Symptom Tracking:** Record symptoms and their severity.
 - **Notifications:** Browser-based medication notification functionality.
 
-## 🛠️ Technologies Used
+## Technologies Used
 
 ### Frontend
 - HTML5
@@ -62,7 +62,7 @@ Main database entities include:
 - Doctor Notes
 - Symptom Logs
 
-## ⚙️ Installation and Setup
+## Installation and Setup
 
 ### Prerequisites
 
@@ -124,7 +124,7 @@ Open your browser:
 http://localhost:8080
 ```
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 MedReminder-System/
@@ -152,11 +152,11 @@ MedReminder-System/
 └── README.md
 ```
 
-## 🎯 Project Objective
+## Project Objective
 
 The main objective of this project is to simplify medication management by providing an organized platform to schedule medicines, track medication history, and monitor adherence.
 
-## 👩‍💻 Developed By
+##  Developed By
 
 **Aspiring Full Stack Java Developer**
 
