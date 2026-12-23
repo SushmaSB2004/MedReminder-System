@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: medreminder-system
+    runtime: docker
+    plan: free
+    envVars:
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        value: whatsapp:+17372212163

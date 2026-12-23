@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTracker - History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .history-table th, .history-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .history-table th {
+            background-color: #F9FAFB;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h2>MedTracker</h2>
+        <div>
+            <a href="/dashboard.html">Dashboard</a>
+            <a href="/add-medicine.html">Add Medicine</a>
+            <a href="/history.html">History</a>
+            <a href="/notes.html">Notes</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <h2>Medication History</h2>
+        <div class="form-group" style="max-width: 300px; margin-top: 1rem;">
+            <label>Select Medicine to view history</label>
+            <select id="medicineSelect" onchange="loadHistory()">
+                <option value="">-- Select --</option>
+            </select>
+        </div>
+
+        <table class="history-table" id="historyTable" style="display: none;">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody">
+                <!-- Data loaded dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = getUser();
+            if(!user) return;
+            
+            // Load dropdown
+            try {
+                const res = await fetch(`/api/medicines/user/${user.id}`);
+                const medicines = await res.json();
+                const select = document.getElementById('medicineSelect');
+                medicines.forEach(med => {
+                    const opt = document.createElement('option');
+                    opt.value = med.id;
+                    opt.textContent = med.name;
+                    select.appendChild(opt);
+                });
+            } catch (e) { console.error(e); }
+        });
+
+        async function loadHistory() {
+            const medId = document.getElementById('medicineSelect').value;
+            const table = document.getElementById('historyTable');
+            const tbody = document.getElementById('historyBody');
+            
+            if(!medId) {
+                table.style.display = 'none';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/logs/medicine/${medId}`);
+                const logs = await res.json();
+                
+                tbody.innerHTML = '';
+                if(logs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="2">No history recorded yet.</td></tr>';
+                } else {
+                    logs.forEach(log => {
+                        const tr = document.createElement('tr');
+                        const statusBadge = log.status === 'TAKEN' ? 'badge-taken' : 'badge-missed';
+                        tr.innerHTML = `
+                            <td>${log.date}</td>
+                            <td><span class="badge ${statusBadge}">${log.status}</span></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+                table.style.display = 'table';
+            } catch (e) { console.error(e); }
+        }
+    </script>
+</body>
+</html>

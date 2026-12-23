@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTracker - Add Medicine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="glass">
+    <nav class="navbar">
+        <h2>MedTracker</h2>
+        <div id="adminNavOptions">
+            <a href="/admin-dashboard.html">Back to Patient List</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="auth-container glass" style="margin-top: 2rem; max-width: 600px;">
+            <h2>Add New Medicine for <span id="patientNameDisplay" style="color: var(--primary-color);">Patient</span></h2>
+            <p id="patientPhoneDisplay" style="text-align: center; color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;"></p>
+            <form id="addMedForm">
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Medicine Name</label>
+                        <input type="text" id="medName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="medCategory" required>
+                            <option value="Tablet">Tablet</option>
+                            <option value="Syrup">Syrup</option>
+                            <option value="Injection">Injection</option>
+                            <option value="Drops">Drops</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Dosage (e.g., 1 Pill)</label>
+                        <input type="text" id="medDosage" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Stock (Quantity)</label>
+                        <input type="number" id="medStock" min="1" value="30" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time to Take</label>
+                        <input type="time" id="medTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Instructions</label>
+                        <select id="medInstructions" required>
+                            <option value="Before Food">Before Food</option>
+                            <option value="After Food">After Food</option>
+                            <option value="With Water">With Water</option>
+                            <option value="Empty Stomach">Empty Stomach</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="medStart" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" id="medEnd" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 1.5rem; padding: 1rem; border: 1px dashed var(--primary-color); border-radius: 8px;">
+                    <label>🎙️ Custom Voice Alarm (Optional)</label>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Record your own voice to play when it's time!</p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button type="button" id="btnRecord" class="btn btn-secondary" style="width: auto;">🎤 Record</button>
+                        <button type="button" id="btnStop" class="btn btn-danger" style="width: auto;" disabled>🛑 Stop</button>
+                        <button type="button" id="btnPlay" class="btn" style="width: auto;" disabled>▶️ Play</button>
+                    </div>
+                    <audio id="audioPlayback" style="display: none;"></audio>
+                </div>
+
+                <button type="submit" class="btn" style="margin-top: 1rem;">Save Medicine</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        const user = getUser();
+        if(!user || user.role !== 'ADMIN') {
+            alert("Access Denied. Only Doctors/Admins can assign medicine.");
+            window.location.href = '/dashboard.html';
+        }
+
+        const patientId = localStorage.getItem('selectedPatientId');
+        const patientName = localStorage.getItem('selectedPatientName');
+        const patientPhone = localStorage.getItem('selectedPatientPhone') || '';
+        if(!patientId) {
+            alert("Please select a patient first.");
+            window.location.href = '/admin-dashboard.html';
+        }
+        document.getElementById('patientNameDisplay').innerText = patientName;
+        document.getElementById('patientPhoneDisplay').innerText = patientPhone ? `📞 Patient Phone: ${patientPhone}` : '📞 Patient Phone: Not provided';
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('medStart').min = today;
+        document.getElementById('medEnd').min = today;
+
+        // --- Voice Recorder Logic ---
+        let mediaRecorder;
+        let audioChunks = [];
+        let audioBase64 = null;
+
+        document.getElementById('btnRecord').addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    // Convert to base64
+                    const reader = new FileReader();
+                    reader.readAsDataURL(audioBlob);
+                    reader.onloadend = () => {
+                        audioBase64 = reader.result;
+                        document.getElementById('audioPlayback').src = audioBase64;
+                        document.getElementById('btnPlay').disabled = false;
+                    };
+                };
+
+                mediaRecorder.start();
+                document.getElementById('btnRecord').disabled = true;
+                document.getElementById('btnStop').disabled = false;
+                document.getElementById('btnRecord').innerText = "🔴 Recording...";
+            } catch (err) {
+                alert("Microphone access denied or not available!");
+            }
+        });
+
+        document.getElementById('btnStop').addEventListener('click', () => {
+            if (mediaRecorder) {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop()); // release mic
+                document.getElementById('btnRecord').disabled = false;
+                document.getElementById('btnStop').disabled = true;
+                document.getElementById('btnRecord').innerText = "🎤 Re-Record";
+            }
+        });
+
+        document.getElementById('btnPlay').addEventListener('click', () => {
+            document.getElementById('audioPlayback').play();
+        });
+        // ----------------------------
+
+        document.getElementById('addMedForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const payload = {
+                name: document.getElementById('medName').value,
+                category: document.getElementById('medCategory').value,
+                dosage: document.getElementById('medDosage').value,
+                stock: parseInt(document.getElementById('medStock').value),
+                time: document.getElementById('medTime').value + ':00',
+                instructions: document.getElementById('medInstructions').value,
+                startDate: document.getElementById('medStart').value,
+                endDate: document.getElementById('medEnd').value
+            };
+
+            try {
+                const res = await fetch(`/api/medicines/${patientId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if(res.ok) {
+                    const savedMed = await res.json();
+                    // Save custom voice alarm locally if recorded
+                    if (audioBase64) {
+                        localStorage.setItem('voice_alarm_' + savedMed.id, audioBase64);
+                    }
+
+                    // IMMEDIATELY SPEAK CONFIRMATION
+                    const confirmText = `Success! Medicine ${payload.name} has been scheduled for ${patientName} at ${payload.time.substring(0, 5)}.`;
+                    if ('speechSynthesis' in window) {
+                        const utterance = new SpeechSynthesisUtterance(confirmText);
+                        utterance.rate = 0.9;
+                        utterance.onend = () => { window.location.href = '/admin-dashboard.html'; };
+                        window.speechSynthesis.speak(utterance);
+
+                        // Fallback if voice gets stuck
+                        setTimeout(() => { window.location.href = '/admin-dashboard.html'; }, 3500);
+                    } else {
+                        alert('Medicine scheduled! Automatic reminder is set.');
+                        window.location.href = '/admin-dashboard.html';
+                    }
+                } else {
+                    const text = await res.text();
+                    alert(`Failed: ${text}`);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error adding medicine');
+            }
+        });
+    </script>
+</body>
+</html>
