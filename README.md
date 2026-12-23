@@ -1,45 +1,167 @@
-# MedReminder-System
+#  MedReminder System
 
-## Project Overview
-The MedReminder System is a web-based application designed to help users manage their medication schedules and maintain a regular medicine routine. It helps users keep track of their medicines, set medication reminders, and manage medicine details conveniently.
+##  About the Project
 
-## Features
+MedReminder System is a web-based medicine management and reminder application developed to help users manage their medications, maintain regular medicine schedules, and track their medication history.
 
-- **User Registration and Login:** Allows users to create accounts and access the application.
-- **Add Medicines:** Enables users to add medicine names and dosage details.
-- **Medicine Scheduling:** Allows users to manage their medication schedules.
-- **Medication Reminders:** Helps users remember when to take their medicines.
-- **Medicine Management:** Allows users to view, update, and delete medicine details.
-- **User-Friendly Interface:** Provides a simple and easy-to-use experience.
+The application provides a simple interface to manage medicines, monitor medication status, view adherence statistics, and maintain doctor notes.
 
-## Technologies Used
+##  Features
 
--## Technologies Used
+- **User Management:** Manage user information.
+- **Medicine Management:** Add, view, and delete medicines.
+- **Medicine Scheduling:** Maintain medicine timings and date ranges.
+- **Schedule Conflict Detection:** Detect overlapping medicine schedules at the same time.
+- **Medicine Tracking:** Mark medicines as Taken, Missed, Skipped, or Pending.
+- **Medication History:** View medicine tracking records.
+- **Dashboard:** View medication statistics and adherence percentage.
+- **Doctor Notes:** Store and manage doctor-related notes.
+- **Symptom Tracking:** Record symptoms and their severity.
+- **Notifications:** Browser-based medication notification functionality.
 
-- **Programming Language:** Java 17
-- **Backend Framework:** Spring Boot
-- **Frontend:** HTML, CSS, JavaScript
-- **Database:** MySQL
-- **ORM:** Spring Data JPA
-- **Build Tool:** Maven
-- **Library:** Lombok
-- **Database Connectivity:** MySQL Connector/J
+## 🛠️ Technologies Used
 
-## Objective
+### Frontend
+- HTML5
+- CSS3
+- JavaScript
 
-The main objective of this project is to develop a medication management application that helps users organize their medicine schedules and avoid missing their scheduled doses.
+### Backend
+- Java 17
+- Spring Boot
+- Spring Web MVC
+- Spring Data JPA
+- Hibernate
+- Lombok
 
-## Future Enhancements
+### Database
+- MySQL
 
-- SMS and email notifications.
-- Push notifications for medication reminders.
-- Medicine refill alerts.
-- Daily and weekly medication reports.
+### Build Tool
+- Apache Maven
 
-## Conclusion
+##  Project Architecture
 
-The MedReminder System provides a convenient digital solution for organizing medication schedules and helping users maintain a consistent medicine routine.
+The project follows a layered architecture:
 
-## Author
+- **Controller Layer:** Handles HTTP requests and REST APIs.
+- **Service Layer:** Handles application business logic.
+- **Repository Layer:** Manages database operations.
+- **Model Layer:** Defines application entities.
+- **Frontend Layer:** Provides the user interface using HTML, CSS, and JavaScript.
 
-Aspiring Full Stack Developer
+##  Database Structure
+
+The application uses MySQL to store application data.
+
+Main database entities include:
+
+- Users
+- Medicines
+- Medicine Logs
+- Doctor Notes
+- Symptom Logs
+
+## ⚙️ Installation and Setup
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Java JDK 17
+- MySQL Server
+- Apache Maven
+- Visual Studio Code or Spring Tool Suite
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/SushmaSB2004/MedReminder-System.git
+```
+
+### Step 2: Open the Project
+
+Open the downloaded project folder in VS Code.
+
+### Step 3: Configure MySQL
+
+Create a database named:
+
+```sql
+CREATE DATABASE medreminder_db;
+```
+
+### Step 4: Configure Database Connection
+
+Update `src/main/resources/application.properties` with your MySQL credentials.
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/medreminder_db
+spring.datasource.username=root
+spring.datasource.password=YOUR_PASSWORD
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+
+server.port=8080
+```
+
+Use environment variables or another secure method for database credentials. Do not commit passwords to GitHub.
+
+### Step 5: Run the Application
+
+Using Maven:
+
+```bash
+mvn spring-boot:run
+```
+
+### Step 6: Access the Application
+
+Open your browser:
+
+```text
+http://localhost:8080
+```
+
+## 📂 Project Structure
+
+```text
+MedReminder-System/
+│
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/medreminder/
+│   │   │       ├── controller/
+│   │   │       ├── model/
+│   │   │       ├── repository/
+│   │   │       └── service/
+│   │   │
+│   │   └── resources/
+│   │       ├── static/
+│   │       │   ├── css/
+│   │       │   ├── js/
+│   │       │   └── HTML pages
+│   │       └── application.properties
+│   │
+│   └── test/
+│
+├── pom.xml
+├── schema.sql
+└── README.md
+```
+
+## 🎯 Project Objective
+
+The main objective of this project is to simplify medication management by providing an organized platform to schedule medicines, track medication history, and monitor adherence.
+
+## 👩‍💻 Developed By
+
+**Aspiring Full Stack Java Developer**
+
+**Technologies:** Java | Spring Boot | MySQL | HTML | CSS | JavaScript
+
+---
+
+⭐ If you find this project useful, feel free to explore the repository!
