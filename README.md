@@ -76,7 +76,7 @@ Make sure you have installed:
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/SushmaSB2004/MedReminder-System.git
+git clone https://github.com/SushmaSB2004/MedReminder1.git
 ```
 
 ### Step 2: Open the Project
